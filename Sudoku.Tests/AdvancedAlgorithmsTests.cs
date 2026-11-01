@@ -94,6 +94,54 @@ public class AdvancedAlgorithmsTests
     }
 
     [TestMethod]
+    public void FindChuteRemotePairs_RemovesCandidateSeenByBothPairCells()
+    {
+        var grid = new int[9, 9];
+        var candidates = CreateCandidates();
+        candidates[0, 0].UnionWith(new[] { 1, 2 });
+        candidates[1, 4].UnionWith(new[] { 1, 2 });
+        candidates[2, 6].Add(1);
+        candidates[0, 4].Add(1);
+        candidates[1, 1].Add(1);
+
+        var changed = AdvancedAlgorithms.FindChuteRemotePairs(grid, candidates);
+
+        Assert.IsTrue(changed);
+        Assert.IsFalse(candidates[0, 4].Contains(1));
+        Assert.IsFalse(candidates[1, 1].Contains(1));
+    }
+
+    [TestMethod]
+    public void FindChuteRemotePairs_DoesNotUsePairCellsThatSeeEachOther()
+    {
+        var grid = new int[9, 9];
+        var candidates = CreateCandidates();
+        candidates[0, 0].UnionWith(new[] { 1, 2 });
+        candidates[0, 4].UnionWith(new[] { 1, 2 });
+        candidates[2, 6].Add(1);
+        candidates[1, 1].Add(1);
+
+        Assert.IsFalse(AdvancedAlgorithms.FindChuteRemotePairs(grid, candidates));
+        Assert.IsTrue(candidates[1, 1].Contains(1));
+    }
+
+    [TestMethod]
+    public void FindChuteRemotePairs_UsesSolvedValueInUnseenThirdBoxCells()
+    {
+        var grid = new int[9, 9];
+        var candidates = CreateCandidates();
+        candidates[0, 0].UnionWith(new[] { 1, 2 });
+        candidates[1, 4].UnionWith(new[] { 1, 2 });
+        grid[2, 6] = 1;
+        candidates[0, 4].Add(1);
+
+        var changed = AdvancedAlgorithms.FindChuteRemotePairs(grid, candidates);
+
+        Assert.IsTrue(changed);
+        Assert.IsFalse(candidates[0, 4].Contains(1));
+    }
+
+    [TestMethod]
     public void AdvancedAlgorithms_ReturnFalseForEmptyCandidateState()
     {
         var grid = new int[9, 9];
@@ -106,6 +154,7 @@ public class AdvancedAlgorithmsTests
         Assert.IsFalse(AdvancedAlgorithms.FindSwordfish(grid, candidates));
         Assert.IsFalse(AdvancedAlgorithms.FindUniqueRectangles(grid, candidates));
         Assert.IsFalse(AdvancedAlgorithms.FindWWings(grid, candidates));
+        Assert.IsFalse(AdvancedAlgorithms.FindChuteRemotePairs(grid, candidates));
         Assert.IsFalse(AdvancedAlgorithms.FindXYZWing(grid, candidates));
         Assert.IsFalse(AdvancedAlgorithms.FindYWings(grid, candidates));
     }

@@ -232,6 +232,69 @@ namespace SudokuLib.GameLogic
             return false;
         }
 
+        internal static bool FindChuteRemotePairs(int[,] grid, HashSet<int>[,] candidates)
+        {
+            var boxes = SudokuAlgorithmHelpers.Units().Skip(18).ToList();
+            var chutes = new List<List<List<(int Row, int Column)>>>();
+            for (var band = 0; band < 3; band++)
+                chutes.Add(Enumerable.Range(0, 3).Select(stack => boxes[band * 3 + stack]).ToList());
+            for (var stack = 0; stack < 3; stack++)
+                chutes.Add(Enumerable.Range(0, 3).Select(band => boxes[band * 3 + stack]).ToList());
+
+            foreach (var chute in chutes)
+            {
+                var pairCells = chute.SelectMany(box => box)
+                    .Where(cell => SudokuAlgorithmHelpers.IsUnsolved(grid, cell.Row, cell.Column)
+                        && candidates[cell.Row, cell.Column].Count == 2)
+                    .ToList();
+
+                for (var firstIndex = 0; firstIndex < pairCells.Count - 1; firstIndex++)
+                    for (var secondIndex = firstIndex + 1; secondIndex < pairCells.Count; secondIndex++)
+                    {
+                        var first = pairCells[firstIndex];
+                        var second = pairCells[secondIndex];
+                        var pair = candidates[first.Row, first.Column];
+                        if (!pair.SetEquals(candidates[second.Row, second.Column])
+                            || SudokuAlgorithmHelpers.Sees(first, second))
+                            continue;
+
+                        var firstBoxIndex = first.Row / 3 * 3 + first.Column / 3;
+                        var secondBoxIndex = second.Row / 3 * 3 + second.Column / 3;
+                        var thirdBox = chute.SelectMany(box => box)
+                            .Where(cell => cell.Row / 3 * 3 + cell.Column / 3 != firstBoxIndex
+                                && cell.Row / 3 * 3 + cell.Column / 3 != secondBoxIndex
+                                && !SudokuAlgorithmHelpers.Sees(cell, first)
+                                && !SudokuAlgorithmHelpers.Sees(cell, second))
+                            .ToList();
+
+                        var valuesInThirdBox = thirdBox.SelectMany(cell =>
+                                SudokuAlgorithmHelpers.IsUnsolved(grid, cell.Row, cell.Column)
+                                    ? (IEnumerable<int>)candidates[cell.Row, cell.Column]
+                                    : new[] { grid[cell.Row, cell.Column] })
+                            .Intersect(pair)
+                            .Distinct()
+                            .ToList();
+                        if (valuesInThirdBox.Count != 1)
+                            continue;
+
+                        var value = valuesInThirdBox[0];
+                        var firstBox = chute.SelectMany(box => box).Where(cell =>
+                            cell.Row / 3 * 3 + cell.Column / 3 == firstBoxIndex);
+                        var secondBox = chute.SelectMany(box => box).Where(cell =>
+                            cell.Row / 3 * 3 + cell.Column / 3 == secondBoxIndex);
+                        var targets = firstBox.Where(cell => SudokuAlgorithmHelpers.Sees(cell, second))
+                            .Concat(secondBox.Where(cell => SudokuAlgorithmHelpers.Sees(cell, first)))
+                            .Where(cell => SudokuAlgorithmHelpers.IsUnsolved(grid, cell.Row, cell.Column)
+                                && candidates[cell.Row, cell.Column].Contains(value));
+
+                        if (SudokuAlgorithmHelpers.RemoveCandidates(grid, candidates, targets, new[] { value }))
+                            return true;
+                    }
+            }
+
+            return false;
+        }
+
         private static IEnumerable<(int Row, int Column)> CandidateCells(int[,] grid, HashSet<int>[,] candidates)
             => Enumerable.Range(0, 9).SelectMany(row => Enumerable.Range(0, 9)
                 .Where(column => SudokuAlgorithmHelpers.IsUnsolved(grid, row, column))

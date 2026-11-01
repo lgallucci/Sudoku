@@ -185,6 +185,11 @@ public class SudokuDifficultyChecker
                 RecordAlgorithmUsage(4, "Unique Rectangle");
                 continue;
             }
+            if (AdvancedAlgorithms.FindChuteRemotePairs(_grid, _candidates))
+            {
+                RecordAlgorithmUsage(4, "Chute Remote Pairs");
+                continue;
+            }
             if (AdvancedAlgorithms.FindYWings(_grid, _candidates))
             {
                 RecordAlgorithmUsage(4, "Y-Wing");
