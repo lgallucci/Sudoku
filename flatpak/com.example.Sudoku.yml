@@ -19,13 +19,10 @@ modules:
       - mv /app/bin/Sudoku /app/bin/sudoku
       - chmod 755 /app/bin/sudoku
       - cp -r Content /app/bin/
-      - install -Dm644 tier1.puzzles /app/bin/tier1.puzzles
-      - install -Dm644 tier2.puzzles /app/bin/tier2.puzzles
-      - install -Dm644 tier3.puzzles /app/bin/tier3.puzzles
-      - install -Dm644 tier4.puzzles /app/bin/tier4.puzzles
-      - install -Dm644 tier5.puzzles /app/bin/tier5.puzzles
-      - install -Dm644 com.example.Sudoku.desktop /app/share/applications/com.example.Sudoku.desktop
-      - install -Dm644 com.example.Sudoku.svg /app/share/icons/hicolor/scalable/apps/com.example.Sudoku.svg
+      - cp tier*.puzzles /app/bin/
+      - install -d /app/share/applications /app/share/icons/hicolor/scalable/apps
+      - cp com.example.Sudoku.desktop /app/share/applications/
+      - cp com.example.Sudoku.svg /app/share/icons/hicolor/scalable/apps/
     sources:
       - type: dir
         path: ../publish/linux-x64
