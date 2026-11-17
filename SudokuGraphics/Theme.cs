@@ -16,10 +16,11 @@ namespace SudokuGraphics
         public static readonly Color BoardBorder = Color.Black;
         public static readonly Color TileGiven = Color.LightGray;
         public static readonly Color TileGivenSelected = Color.SlateBlue;
-        public static readonly Color TileGivenHighlighted = Color.PaleGoldenrod;
+        public static readonly Color TileGivenHighlighted = Color.Lerp(TileGiven, Color.LightBlue, 0.5f);
         public static readonly Color TileEmpty = Color.WhiteSmoke;
         public static readonly Color TileEmptySelected = Color.LightBlue;
-        public static readonly Color TileEmptyHighlighted = Color.LightGoldenrodYellow;
+        public static readonly Color TileEmptyHighlighted = Color.Lerp(TileEmpty, Color.LightBlue, 0.5f);
+        public static readonly Color TileSolutionIncorrect = Color.MistyRose;
         public static readonly Color NoteNormal = Color.DarkGray;
         public static readonly Color PileUsedUpBackground = Color.DarkGray;
         public static readonly Color PileAvailableBackground = Color.LightGray;

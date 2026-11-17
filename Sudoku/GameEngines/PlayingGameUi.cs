@@ -13,6 +13,7 @@ namespace Sudoku.GameEngines
         None,
         ShowHint,
         FillNotes,
+        CheckSolution,
         StartNewGame
     }
 
@@ -21,17 +22,25 @@ namespace Sudoku.GameEngines
         private readonly BoardRenderer _boardRenderer = new BoardRenderer();
         private readonly Button _hintButton;
         private readonly Button _fillNotesButton;
+        private readonly Button _checkSolutionButton;
         private readonly Button _newGameButton;
         private readonly ConfirmationDialog _newGameDialog = new ConfirmationDialog();
+        private readonly MessageDialog _puzzleCorrectDialog = new MessageDialog("The puzzle is correct!");
 
         public PlayingGameUi()
         {
-            _hintButton = new Button(new Rectangle(450, 20, 125, 38), "Show Hint", Theme.ButtonPrimary, () => Art.NoteFont);
-            _fillNotesButton = new Button(new Rectangle(235, 20, 125, 38), "Fill Notes", Theme.ButtonPrimary, () => Art.NoteFont);
+            _hintButton = new Button(new Rectangle(455, 20, 125, 38), "Show Hint", Theme.ButtonPrimary, () => Art.NoteFont);
+            _fillNotesButton = new Button(new Rectangle(310, 20, 125, 38), "Fill Notes", Theme.ButtonPrimary, () => Art.NoteFont);
+            _checkSolutionButton = new Button(new Rectangle(165, 20, 125, 38), "Check", Theme.ButtonPrimary, () => Art.NoteFont);
             _newGameButton = new Button(new Rectangle(20, 20, 125, 38), "New Game", Theme.ButtonPrimary, () => Art.NoteFont);
         }
 
-        public bool IsConfirmationOpen => _newGameDialog.IsOpen;
+        public bool IsModalOpen => _newGameDialog.IsOpen || _puzzleCorrectDialog.IsOpen;
+
+        public void ShowPuzzleCorrectDialog()
+        {
+            _puzzleCorrectDialog.Open();
+        }
 
         public void Draw(
             GraphicsEngine graphicsEngine,
@@ -44,6 +53,7 @@ namespace Sudoku.GameEngines
             _boardRenderer.RenderBoard(board, view, graphicsEngine.Context, elapsedTime);
             _hintButton.Draw(graphicsEngine);
             _fillNotesButton.Draw(graphicsEngine);
+            _checkSolutionButton.Draw(graphicsEngine);
             _newGameButton.Draw(graphicsEngine);
 
             if (showHint)
@@ -55,6 +65,10 @@ namespace Sudoku.GameEngines
             {
                 _newGameDialog.Draw(graphicsEngine);
             }
+            else if (_puzzleCorrectDialog.IsOpen)
+            {
+                _puzzleCorrectDialog.Draw(graphicsEngine);
+            }
         }
 
         public void UpdateCursor(Point position)
@@ -62,6 +76,11 @@ namespace Sudoku.GameEngines
             if (_newGameDialog.IsOpen)
             {
                 _newGameDialog.UpdateCursor(position);
+                return;
+            }
+            if (_puzzleCorrectDialog.IsOpen)
+            {
+                _puzzleCorrectDialog.UpdateCursor(position);
                 return;
             }
 
@@ -76,6 +95,11 @@ namespace Sudoku.GameEngines
                 _fillNotesButton.UpdateCursor(position);
                 return;
             }
+            if (_checkSolutionButton.Contains(position))
+            {
+                _checkSolutionButton.UpdateCursor(position);
+                return;
+            }
 
             _newGameButton.UpdateCursor(position);
         }
@@ -87,6 +111,11 @@ namespace Sudoku.GameEngines
                 return _newGameDialog.HandleClick(position)
                     ? PlayingUiAction.StartNewGame
                     : PlayingUiAction.None;
+            }
+            if (_puzzleCorrectDialog.IsOpen)
+            {
+                _puzzleCorrectDialog.HandleClick(position);
+                return PlayingUiAction.None;
             }
 
             if (_newGameButton.Contains(position))
@@ -100,6 +129,10 @@ namespace Sudoku.GameEngines
             else if (_fillNotesButton.Contains(position))
             {
                 return PlayingUiAction.FillNotes;
+            }
+            else if (_checkSolutionButton.Contains(position))
+            {
+                return PlayingUiAction.CheckSolution;
             }
 
             return PlayingUiAction.None;

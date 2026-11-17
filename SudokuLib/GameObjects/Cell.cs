@@ -10,6 +10,7 @@ namespace SudokuLib.GameObjects
         public bool IsHighlighted { get; set; }
         public bool IsNumberHighlighted { get; set; }
         public bool IsNumberInvalid { get; set; }
+        public bool IsSolutionIncorrect { get; set; }
         public int Row { get; private set; }
         public int Col { get; private set; }
 

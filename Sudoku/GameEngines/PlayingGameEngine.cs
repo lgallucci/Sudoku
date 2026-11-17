@@ -79,7 +79,7 @@ namespace Sudoku.GameEngines
                 return;
             }
 
-            if (_ui.IsConfirmationOpen)
+            if (_ui.IsModalOpen)
             {
                 _previousMouseState = mouseState;
                 _previousKeyboardState = keyboardState;
@@ -111,12 +111,15 @@ namespace Sudoku.GameEngines
                 case PlayingUiAction.FillNotes:
                     FillAllNotes();
                     return;
+                case PlayingUiAction.CheckSolution:
+                    CheckAgainstSolution();
+                    return;
                 case PlayingUiAction.StartNewGame:
                     gameStateData.CurrentState = GameState.NewGame;
                     return;
             }
 
-            if (!_ui.IsConfirmationOpen && _view.IsSolved)
+            if (!_ui.IsModalOpen && _view.IsSolved)
             {
                 gameStateData.CurrentState = GameState.NewGame;
             }
@@ -423,16 +426,19 @@ namespace Sudoku.GameEngines
                     }
                     else if (_board.TrySetCellValue(selectedCell.Row, selectedCell.Col, value))
                     {
+                        selectedCell.IsSolutionIncorrect = false;
                         ClearNotesRowColumnAndBox(selectedCell);
                         SelectCell(selectedCell); // refresh highlights to match the cell's new value
                     }
                     else
                     {
+                        selectedCell.IsSolutionIncorrect = false;
                         _board.SetInvalidCellValue(selectedCell.Row, selectedCell.Col, value);                        
                     }
                 }
                 else if (key == Keys.Delete || key == Keys.Back)
                 {
+                    selectedCell.IsSolutionIncorrect = false;
                     if (_board.TrySetCellValue(selectedCell.Row, selectedCell.Col, 0))
                     {
                         SelectCell(selectedCell);
@@ -496,6 +502,44 @@ namespace Sudoku.GameEngines
                     }
                 }
             }
+
+            MarkSolved();
+        }
+
+        private void CheckAgainstSolution()
+        {
+            if (_view.IsSolved)
+            {
+                return;
+            }
+
+            bool hasErrors = false;
+            for (int row = 0; row < 9; row++)
+            {
+                for (int col = 0; col < 9; col++)
+                {
+                    var cell = _board.GetCell(row, col);
+                    cell.IsSolutionIncorrect = cell.Value != 0 && cell.Value != _solution[row, col];
+                    if (cell.IsSolutionIncorrect)
+                    {
+                        hasErrors = true;
+                    }
+                }
+            }
+
+            if (!hasErrors)
+            {
+                _ui.ShowPuzzleCorrectDialog();
+            }
+        }
+
+        private void MarkSolved()
+        {
+            if (_view.IsSolved)
+            {
+                return;
+            }
+
             _view.IsSolved = true;
             _gameTimer.Stop();
         }

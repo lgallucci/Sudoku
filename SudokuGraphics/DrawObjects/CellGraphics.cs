@@ -37,21 +37,37 @@ namespace SudokuGraphics.DrawObjects
 
         private Color GetCellColor(Cell cell)
         {
+            if (cell.IsSolutionIncorrect)
+                return Theme.TileSolutionIncorrect;
+
+            bool isHighlighted = !cell.IsHighlighted && (cell.IsNumberHighlighted || HasHighlightedNote(cell));
+
              if (cell.IsGiven)
              {
                 if (cell.IsSelected)
                     return Theme.TileGivenSelected;
-                else if (cell.IsHighlighted)
+                else if (isHighlighted)
                     return Theme.TileGivenHighlighted;
                 else
                     return Theme.TileGiven;
              }
             else if (cell.IsSelected)
                 return Theme.TileEmptySelected;
-            else if (cell.IsHighlighted)
+            else if (isHighlighted)
                 return Theme.TileEmptyHighlighted;
             else
                 return Theme.TileEmpty;
+        }
+
+        private bool HasHighlightedNote(Cell cell)
+        {
+            foreach (var note in cell.Notes)
+            {
+                if (note.IsNumberHighlighted)
+                    return true;
+            }
+
+            return false;
         }
 
         private Color GetFontColor(Cell cell)
